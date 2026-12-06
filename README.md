@@ -5,7 +5,7 @@
 
 This project builds on my Wazuh SOC Lab by establishing an Active Directory environment to simulate centralized identity and access management in a small organization.
 
-The lab covers domain deployment, organizational unit management, automated user provisioning with PowerShell, and remote administration using RSAT. I also configured and tested delegated helpdesk permissions to enforce the principle of least privilege.
+The lab covers domain deployment, organizational unit management, automated user provisioning with PowerShell, and remote administration using RSAT. It also includes the configuration and testing of delegated helpdesk permissions to enforce the principle of least privilege.
 
 ## Lab Architecture
 
@@ -21,7 +21,7 @@ The lab covers domain deployment, organizational unit management, automated user
 
 ## Part 1 — AD DS
 
-I set up a Windows Server 2022 VM (DC01) and assigned it a static IP address so that devices could consistently reach the domain controller and DNS server. After installing the AD DS and DNS Server roles, I promoted DC01 to a domain controller and created a new Active Directory forest with the root domain corp.woof.test.
+A Windows Server 2022 VM (DC01) uses a static IP address so that devices can consistently reach the domain controller and DNS server. After installing the AD DS and DNS Server roles, DC01 was promoted to a domain controller, establishing a new Active Directory forest with the root domain corp.woof.test.
 
 Active Directory uses DNS to find domain controllers and communicate with domain services. If DNS is not configured correctly, computers may have trouble joining the domain, authenticating users, and applying Group Policy settings.
 
@@ -32,7 +32,7 @@ Active Directory uses DNS to find domain controllers and communicate with domain
 
 ## Part 2 — Organizational Units and Security Groups
 
-I organized directory objects into departmental OUs, with separate OUs for users and computers within each department. This allows Group Policies and delegated administrative permissions to be applied to specific users and computers.
+Directory objects are organized into departmental OUs, with separate OUs for users and computers within each department. This allows Group Policies and delegated administrative permissions to be applied to specific users and computers.
 
 <img width="772" height="636" alt="infra-ou" src="https://github.com/user-attachments/assets/df997bff-487e-4d8f-8eb1-d8c3098d56c2" />
 
@@ -46,13 +46,13 @@ Security groups were created based on departments and job responsibilities to su
 
 ## Part 3 — Automated User Provisioning
 
-To simulate employee onboarding, I created a CSV file containing fictional employee information, including names, usernames, and departments. I used PowerShell to import the employee data and automate user account creation.
+To simulate employee onboarding, a CSV file was created containing fictional employee information, including names, usernames, and departments. PowerShell was used to import the employee data and automate user account creation.
 
 Automating account creation saves time and ensures that user accounts are configured and assigned to the appropriate groups consistently.
 
 **PowerShell Automation**
 
-I used ChatGPT to help develop PowerShell scripts, which I reviewed, modified, and tested to automate the following administrative tasks:
+ChatGPT assisted with the development of PowerShell scripts, which I reviewed, modified, and tested to automate the following administrative tasks:
 - User account creation
 - OU and security group creation
 - Security group membership assignments
@@ -74,7 +74,7 @@ Key PowerShell Cmdlets
 
 **Troubleshooting**
 
-I ran into several errors during automated user provisioning. To isolate the issues, I separated the process into four steps: account creation, password configuration, group assignments, and account activation. This made it easier to troubleshoot errors and verify each step before moving on to the next.
+Several errors occurred during automated user provisioning. To isolate the issues, I separated the process into four steps: account creation, password configuration, group assignments, and account activation. This made it easier to troubleshoot errors and verify each step before moving on to the next.
 
 ---
 
@@ -82,13 +82,13 @@ I ran into several errors during automated user provisioning. To isolate the iss
 
 **Network Connectivity**
 
-Before joining the Windows 11 workstation to the domain, I tested connectivity between the workstation and DC01. Ping requests failed because the VMs were configured to different networks in the hypervisor settings. I corrected the settings and confirmed that both machines could communicate with each other.
+Before joining the Windows 11 workstation to the domain, connectivity between the workstation and DC01 needed to be verified. Ping requests failed because the VMs were configured to different networks in the hypervisor settings. I corrected the settings and confirmed that both machines could communicate with each other.
 
 **DNS**
 
-The workstation was configured to use DC01 as its DNS server. During testing, nslookup returned 192.168.23.3 for corp.woof.test instead of the expected domain controller IP address (192.168.23.100). After reviewing and correcting the DNS records in the forward lookup zone on DC01, I confirmed that the domain resolved to the correct IP address.
+The workstation was configured to use DC01 as its DNS server. During testing, nslookup returned 192.168.23.3 for corp.woof.test instead of the expected domain controller IP address (192.168.23.100). Correcting the DNS records in the forward lookup zone on DC01 allowed the domain to resolve to the correct IP address.
 
-I used the ipconfig /all, ping, and nslookup commands to verify network settings, connectivity, and DNS resolution. The nltest command confirmed that the workstation could locate the domain controller before joining the domain.
+The ipconfig /all, ping, and nslookup commands helped verify network settings, connectivity, and DNS resolution. The nltest command confirmed that the workstation could locate the domain controller before joining the domain.
 
 <img width="1341" height="543" alt="infra-network-connect" src="https://github.com/user-attachments/assets/15d4f658-aee7-4584-adb9-fbc0d9190c6c" />
 
@@ -96,19 +96,19 @@ I used the ipconfig /all, ping, and nslookup commands to verify network settings
 
 **Domain User Authentication**
 
-After verifying network connectivity and DNS resolution, I renamed the workstation to WIN11-01 and joined it to the domain.
+After verifying network connectivity and DNS resolution, the workstation was renamed to WIN11-01 and joined to the domain.
 
-I initially had trouble logging in with a domain user account because of an incorrect temporary password configured during account creation. After resetting the password using PowerShell, I successfully logged in and changed the temporary password when prompted, confirming that domain user authentication was working.
+Initial login attempts with a domain user account failed because of an incorrect temporary password configured during account creation. After resetting the password using PowerShell, I successfully logged in and changed the temporary password when prompted, confirming that domain user authentication was working.
 
 ---
 
 ## Part 5 — Remote Administration
 
-Next, I installed Remote Server Administration Tools (RSAT) on WIN11-01 to manage Active Directory remotely. This allows administrators and helpdesk technicians to perform routine administrative tasks without having to log directly into the domain controller.
+Remote Server Administration Tools (RSAT) on WIN11-01 allow for remote management of Active Directory. This allows administrators and helpdesk technicians to perform routine administrative tasks without having to log directly into the domain controller.
 
 **Dedicated Helpdesk Account**
 
-I created a dedicated helpdesk account (helpdesk01) and added it to the IT_Helpdesk security group. Using the Delegation of Control Wizard in ADUC, I granted the group password reset permissions without giving its members full administrative access.
+A dedicated helpdesk account (helpdesk01) was created and added to the IT_Helpdesk security group. Using the Delegation of Control Wizard in ADUC, the group received password reset permissions without giving its members full administrative access.
 
 <img width="775" height="638" alt="infra-delegated" src="https://github.com/user-attachments/assets/f50a806a-ef1b-441a-9789-b9528cfa3859" />
 
