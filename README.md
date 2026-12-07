@@ -3,9 +3,11 @@
 
 ## Overview
 
-This project builds on my Wazuh SOC Lab by establishing an Active Directory environment to simulate centralized identity and access management in a small organization.
+This project establishes an Active Directory environment for Woof Technologies, a fictional organization, to simulate centralized identity management, resource administration, and access control.
 
-The lab covers domain deployment, organizational unit management, automated user provisioning with PowerShell, and remote administration using RSAT. It also includes the configuration and testing of delegated helpdesk permissions to enforce the principle of least privilege.
+The domain was structured around departmental and administrative requirements, using organizational units and security groups to simplify account management and permission assignments. PowerShell was used to automate employee account provisioning, reducing repetitive administrative tasks.
+
+Delegated helpdesk permissions were configured and tested to verify that support personnel could perform assigned administrative tasks without unnecessary privileges.
 
 ## Lab Architecture
 
