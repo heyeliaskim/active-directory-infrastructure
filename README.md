@@ -3,13 +3,13 @@ Identity Management, Administrative Automation, Access Control
 
 ## Overview
 
-Woof Technologies requires a centralized approach to managing employee identities, domain resources, and administrative permissions.
+To manage employee accounts and access to organizational resources, I established an Active Directory domain for Woof Technologies, a simulated organization.
 
-This project establishes an Active Directory environment to support centralized authentication, identity management, and access control within the organization.
+The directory was organized using departmental OUs and security groups to simplify account management and permission assignments. PowerShell was used to automate employee account provisioning and reduce repetitive administrative work.
 
-The domain was structured around departmental and administrative requirements, using organizational units and security groups to simplify account management and permission assignments. PowerShell was used to automate employee account provisioning, reducing repetitive administrative work and standardizing account configurations.
+Delegated permissions were configured and tested to allow helpdesk technicians to perform routine account administration without requiring domain administrator privileges.
 
-Delegated helpdesk permissions were configured and tested to allow routine account administration without granting unnecessary privileges.
+This introduction differs naturally from the Wazuh project by focusing on your implementation rather than following the same business requirement and solution template.
 
 ## Lab Architecture
 
@@ -25,7 +25,7 @@ Delegated helpdesk permissions were configured and tested to allow routine accou
 
 ## Part 1 — AD DS
 
-To establish centralized authentication and domain administration, DC01 was configured with a static IP address to provide a consistent network address for domain and DNS services.
+DC01 was assigned a static IP address to ensure that domain and DNS services remained accessible at a consistent network address.
 
 After installing the AD DS and DNS Server roles, I promoted DC01 to a domain controller and established a new Active Directory forest with the root domain corp.woof.test.
 
@@ -58,7 +58,7 @@ Automating these tasks reduces repetitive administrative work and helps maintain
 **PowerShell Automation**
 
 I developed PowerShell scripts with assistance from ChatGPT, reviewing, modifying, and testing the scripts to automate the following administrative tasks:
-- Creating 20 user accounts.
+- Creation of 20 user accounts.
 - OU and security group creation.
 - Security group membership assignments.
 - Bulk password resets.
@@ -127,8 +127,7 @@ RSAT was installed on WIN11-01 to support remote Active Directory administration
 
 **Dedicated Helpdesk Account**
 
-To separate routine helpdesk responsibilities from privileged domain administration, a dedicated helpdesk account (helpdesk01) was created and added to the IT_Helpdesk security group. Password reset permissions were delegated to the group using the Delegation of Control Wizard in ADUC.
-
+To separate routine helpdesk responsibilities from privileged domain administration, I created a dedicated helpdesk account (helpdesk01) and added it to the IT_Helpdesk security group. Password reset permissions were delegated to the group using the Delegation of Control Wizard in ADUC.
 
 <img width="775" height="638" alt="infra-delegated" src="https://github.com/user-attachments/assets/f50a806a-ef1b-441a-9789-b9528cfa3859" />
 
@@ -149,14 +148,12 @@ The results confirmed that helpdesk technicians could perform authorized passwor
 
 ## Project Outcomes and Production Considerations
 
-The Active Directory environment establishes centralized identity management, authentication, and administrative access controls for Woof Technologies.
+Woof Technologies can now centrally manage employee accounts, domain authentication, and administrative permissions through Active Directory. Automated account provisioning and group-based access management reduce manual administrative work and help maintain consistent account configurations.
 
-Departmental OUs, security groups, and automated account provisioning provide a foundation for consistent identity management as organizational requirements change.
+During domain integration, testing revealed that basic network connectivity alone does not guarantee access to domain services. DNS resolution, domain controller discovery, and authentication must also be verified.
 
-Testing demonstrated that network connectivity alone does not guarantee access to domain services. DNS resolution, domain controller discovery, and authentication must also be verified.
+Permission testing confirmed that helpdesk technicians could reset employee passwords without receiving unnecessary administrative privileges.
 
-Permission testing confirmed that delegated helpdesk access supported routine password resets while restricting unauthorized account creation.
+A production deployment would also require domain controller redundancy, backup and recovery procedures, secure administrative access, periodic permission reviews, and employee account lifecycle management.
 
-In production, additional considerations would include domain controller redundancy, backup and recovery, secure administrative access, periodic permission reviews, and employee account lifecycle management.
-
-The next project extends this infrastructure by implementing centralized security auditing and monitoring to identify suspicious authentication activity and unauthorized account changes.
+The next project integrates this infrastructure with Wazuh to monitor domain activity and detect potential security threats.
