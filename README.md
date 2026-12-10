@@ -5,7 +5,7 @@ Identity Management, Administrative Automation, Access Control
 
 To manage employee accounts and access to organizational resources, I established an Active Directory domain for Woof Technologies, a simulated organization.
 
-The directory was organized using departmental OUs and security groups to simplify account management and permission assignments. PowerShell was used to automate employee account provisioning and reduce repetitive administrative work.
+The directory was organized using departmental Organizational Units (OUs) and security groups to simplify account management and permission assignments. PowerShell was used to automate employee account provisioning and reduce repetitive administrative work.
 
 Delegated permissions were configured and tested to allow helpdesk technicians to perform routine account administration without requiring domain administrator privileges.
 
@@ -115,8 +115,6 @@ After verifying network connectivity and DNS resolution, the workstation was ren
 
 Initial domain user authentication failed because of an incorrect temporary password. I reset the password using PowerShell and verified that the user could authenticate and change the temporary password at the next logon.
 
-Testing confirmed that the workstation could connect to the domain and support centralized user authentication.
-
 ---
 
 ## Part 5 — Remote Administration
@@ -152,6 +150,6 @@ During domain integration, testing revealed that basic network connectivity alon
 
 Permission testing confirmed that helpdesk technicians could reset employee passwords without receiving unnecessary administrative privileges.
 
-A production deployment would also require domain controller redundancy, backup and recovery procedures, secure administrative access, periodic permission reviews, and employee account lifecycle management.
+Production considerations include domain controller redundancy, backup and recovery procedures, secure administrative access, periodic permission reviews, and employee account lifecycle management.
 
 The next project integrates this infrastructure with Wazuh to monitor domain activity and detect potential security threats.
