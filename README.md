@@ -9,8 +9,6 @@ The directory was organized using departmental OUs and security groups to simpli
 
 Delegated permissions were configured and tested to allow helpdesk technicians to perform routine account administration without requiring domain administrator privileges.
 
-This introduction differs naturally from the Wazuh project by focusing on your implementation rather than following the same business requirement and solution template.
-
 ## Lab Architecture
 
 <img width="821" height="585" alt="infra-lab-architecture" src="https://github.com/user-attachments/assets/e3a58193-52d5-46da-9f1a-f3f07609fcf0" />
