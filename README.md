@@ -1,13 +1,15 @@
-# 02 - Active Directory Infrastructure Lab
-**Domain Setup, Identity Management, Access Control**
+# 02 — Active Directory Infrastructure Lab
+Identity Management, Administrative Automation, Access Control
 
 ## Overview
 
-This project establishes an Active Directory environment for Woof Technologies, a fictional organization, to simulate centralized identity management, resource administration, and access control.
+Woof Technologies requires a centralized approach to managing employee identities, domain resources, and administrative permissions.
 
-The domain was structured around departmental and administrative requirements, using organizational units and security groups to simplify account management and permission assignments. PowerShell was used to automate employee account provisioning, reducing repetitive administrative tasks.
+This project establishes an Active Directory environment to support centralized authentication, identity management, and access control within the organization.
 
-Delegated helpdesk permissions were configured and tested to verify that support personnel could perform assigned administrative tasks without unnecessary privileges.
+The domain was structured around departmental and administrative requirements, using organizational units and security groups to simplify account management and permission assignments. PowerShell was used to automate employee account provisioning, reducing repetitive administrative work and standardizing account configurations.
+
+Delegated helpdesk permissions were configured and tested to allow routine account administration without granting unnecessary privileges.
 
 ## Lab Architecture
 
@@ -23,7 +25,9 @@ Delegated helpdesk permissions were configured and tested to verify that support
 
 ## Part 1 — AD DS
 
-DC01 was assigned a static IP address to provide a consistent network address for domain and DNS services. After installing the AD DS and DNS Server roles, I promoted DC01 to a domain controller and established a new Active Directory forest with the root domain corp.woof.test.
+To establish centralized authentication and domain administration, DC01 was configured with a static IP address to provide a consistent network address for domain and DNS services.
+
+After installing the AD DS and DNS Server roles, I promoted DC01 to a domain controller and established a new Active Directory forest with the root domain corp.woof.test.
 
 Active Directory relies on DNS to locate domain controllers and other domain services. Incorrect DNS configurations can prevent domain joins, user authentication, and Group Policy application even when basic network connectivity is available.
 
@@ -38,8 +42,7 @@ Directory objects were organized into departmental OUs, with separate OUs for us
 
 <img width="772" height="636" alt="infra-ou" src="https://github.com/user-attachments/assets/df997bff-487e-4d8f-8eb1-d8c3098d56c2" />
 
-
-Security groups were created based on departmental and job responsibilities to support role-based access control (RBAC). Assigning permissions to groups rather than individual accounts simplifies access management as employees join, leave, or change roles within the organization.
+Security groups were created based on departmental and job responsibilities to support role-based access control (RBAC). Assigning permissions to security groups rather than individual accounts simplifies access management as employees join, leave, or change roles within the organization.
 
 <img width="865" height="546" alt="infra-sec-group" src="https://github.com/user-attachments/assets/2ceddf41-a470-434c-9936-674cc0f08132" />
 
@@ -48,17 +51,17 @@ Security groups were created based on departmental and job responsibilities to s
 
 ## Part 3 — Automated User Provisioning
 
-To support consistent employee account provisioning, I used PowerShell to import employee information from a CSV file and automate account creation and security group assignments.
+To standardize employee account provisioning, I used PowerShell to import employee information from a CSV file and automate account creation and security group assignments.
 
 Automating these tasks reduces repetitive administrative work and helps maintain consistent account configurations across departments.
 
 **PowerShell Automation**
 
 I developed PowerShell scripts with assistance from ChatGPT, reviewing, modifying, and testing the scripts to automate the following administrative tasks:
-- User account creation
-- OU and security group creation
-- Security group membership assignments
-- Bulk password resets
+- User account creation.
+- OU and security group creation.
+- Security group membership assignments.
+- Bulk password resets.
 
 <img width="573" height="806" alt="infra-ise" src="https://github.com/user-attachments/assets/df8be57d-c3ed-4986-a69e-dd386efff75a" />
 
@@ -76,9 +79,11 @@ Key PowerShell Cmdlets
 
 **Troubleshooting**
 
-Errors during automated account provisioning made it difficult to identify which part of the process was failing. I separated provisioning into four stages: account creation, password configuration, security group assignments, and account activation.
+Errors during automated account provisioning made it difficult to identify which part of the process was failing.
 
-This allowed each stage to be tested independently and helped isolate configuration errors before accounts were activated.
+I separated provisioning into four stages: account creation, password configuration, security group assignments, and account activation. This allowed each stage to be tested independently, helping isolate configuration errors before accounts were activated.
+
+In production, automated provisioning should also include input validation, error handling, activity logging, and safeguards against incorrect permission assignments.
 
 ---
 
@@ -86,15 +91,15 @@ This allowed each stage to be tested independently and helped isolate configurat
 
 **Network Connectivity**
 
-Before joining WIN11-01 to the domain, I verified network connectivity with DC01. Initial ping requests failed because the virtual machines were connected to different virtual networks.
+Before joining WIN11-01 to the domain, I verified network connectivity with DC01.
 
-After correcting the VMware network settings, I confirmed connectivity between both systems.
+Initial ping requests failed because the virtual machines were connected to different virtual networks. After correcting the VMware network settings, I confirmed connectivity between both systems.
 
 **DNS**
 
-WIN11-01 was configured to use DC01 as its DNS server. During testing, nslookup returned 192.168.23.3 for corp.woof.test instead of the expected domain controller address, 192.168.23.100.
+WIN11-01 was configured to use DC01 as its DNS server to support domain controller discovery and access to Active Directory services.
 
-I corrected the DNS records in the forward lookup zone and verified that the domain resolved to the correct IP address.
+During testing, nslookup returned 192.168.23.3 for corp.woof.test instead of the expected domain controller address, 192.168.23.100. I corrected the DNS records in the forward lookup zone and verified that the domain resolved to the correct IP address.
 
 - **ipconfig /all** — Verify IP addressing and DNS client configuration.
 - **ping** — Test basic network reachability.
@@ -112,6 +117,8 @@ After verifying network connectivity and DNS resolution, the workstation was ren
 
 Initial domain user authentication failed because of an incorrect temporary password. I reset the password using PowerShell and verified that the user could authenticate and change the temporary password at the next logon.
 
+Testing confirmed that the workstation could connect to the domain and support centralized user authentication.
+
 ---
 
 ## Part 5 — Remote Administration
@@ -120,16 +127,16 @@ RSAT was installed on WIN11-01 to support remote Active Directory administration
 
 **Dedicated Helpdesk Account**
 
-A dedicated helpdesk account (helpdesk01) was created and added to the IT_Helpdesk security group. Password reset permissions were delegated to the group using the Delegation of Control Wizard in ADUC.
+To separate routine helpdesk responsibilities from privileged domain administration, a dedicated helpdesk account (helpdesk01) was created and added to the IT_Helpdesk security group. Password reset permissions were delegated to the group using the Delegation of Control Wizard in ADUC.
 
 
 <img width="775" height="638" alt="infra-delegated" src="https://github.com/user-attachments/assets/f50a806a-ef1b-441a-9789-b9528cfa3859" />
 
-
+Delegating specific administrative tasks allows helpdesk technicians to resolve common account issues without requiring domain administrator privileges.
 
 ### Permission Validation
 
-To validate the delegated permissions, I logged into WIN11-01 using the helpdesk account and tested two administrative tasks:
+To verify that the delegated permissions enforced the intended administrative boundaries, I logged into WIN11-01 using the helpdesk account and tested two administrative tasks:
 - Resetting an HR employee's password — Successful.
 - Creating a new domain user account — Access denied.
 
@@ -138,19 +145,20 @@ To validate the delegated permissions, I logged into WIN11-01 using the helpdesk
 
 <img width="1336" height="559" alt="infra-permission-validation2" src="https://github.com/user-attachments/assets/cc777cd5-fdbb-4775-8e80-990a003e2002" />
 
+The results confirmed that the helpdesk account could perform the authorized password reset task while remaining restricted from creating domain user accounts.
 
-The results confirmed that the helpdesk account could perform the authorized password reset task without receiving unnecessary account creation permissions.
+This allows routine account issues to be resolved by helpdesk technicians without granting unnecessary administrative privileges.
 
 ## Project Outcomes and Production Considerations
 
-This project applies networking, Windows administration, and access control concepts from my technical instructional background to a centralized enterprise-style environment.
+The Active Directory environment establishes centralized identity management, authentication, and administrative access controls for Woof Technologies.
 
-The completed environment supports automated account provisioning, departmental identity management, and delegated remote administration.
+Departmental OUs, security groups, and automated account provisioning provide a foundation for consistent identity management as organizational requirements change.
 
 Testing demonstrated that network connectivity alone does not guarantee access to domain services. DNS resolution, domain controller discovery, and authentication must also be verified.
 
 Permission testing confirmed that delegated helpdesk access supported routine password resets while restricting unauthorized account creation.
 
-In a production environment, additional considerations would include domain controller redundancy, backup and recovery, secure administrative access, and periodic permission reviews.
+In production, additional considerations would include domain controller redundancy, backup and recovery, secure administrative access, periodic permission reviews, and employee account lifecycle management.
 
-The next project builds on this infrastructure by implementing centralized security auditing and monitoring.
+The next project extends this infrastructure by implementing centralized security auditing and monitoring to identify suspicious authentication activity and unauthorized account changes.
