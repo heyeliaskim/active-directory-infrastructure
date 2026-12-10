@@ -58,7 +58,7 @@ Automating these tasks reduces repetitive administrative work and helps maintain
 **PowerShell Automation**
 
 I developed PowerShell scripts with assistance from ChatGPT, reviewing, modifying, and testing the scripts to automate the following administrative tasks:
-- User account creation.
+- Creating 20 user accounts.
 - OU and security group creation.
 - Security group membership assignments.
 - Bulk password resets.
@@ -145,9 +145,7 @@ To verify that the delegated permissions enforced the intended administrative bo
 
 <img width="1336" height="559" alt="infra-permission-validation2" src="https://github.com/user-attachments/assets/cc777cd5-fdbb-4775-8e80-990a003e2002" />
 
-The results confirmed that the helpdesk account could perform the authorized password reset task while remaining restricted from creating domain user accounts.
-
-This allows routine account issues to be resolved by helpdesk technicians without granting unnecessary administrative privileges.
+The results confirmed that helpdesk technicians could perform authorized password resets without receiving unnecessary account creation privileges.
 
 ## Project Outcomes and Production Considerations
 
